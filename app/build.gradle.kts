@@ -20,7 +20,6 @@ android {
     }
 
     buildFeatures { compose = true }
-    composeOptions { kotlinCompilerExtensionVersion = "1.5.8" }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

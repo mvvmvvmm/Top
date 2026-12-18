@@ -1,5 +1,7 @@
 package com.example.top.ui.edit
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.top.data.entity.CategoryEntity
@@ -29,4 +31,7 @@ class EditViewModel @Inject constructor(
             repo.saveItem(item, tags)
             onDone()
         }
+
+    fun savePhoto(context: Context, uri: Uri, cb: (String?) -> Unit) =
+        viewModelScope.launch { cb(repo.savePhoto(context, uri)) }
 }

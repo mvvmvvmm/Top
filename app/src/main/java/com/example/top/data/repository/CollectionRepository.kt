@@ -1,5 +1,7 @@
 package com.example.top.data.repository
 
+import android.content.Context
+import android.net.Uri
 import com.example.top.data.dao.CategoryDao
 import com.example.top.data.dao.ItemDao
 import com.example.top.data.dao.TagDao
@@ -8,7 +10,10 @@ import com.example.top.data.entity.ItemEntity
 import com.example.top.data.entity.ItemTagCrossRef
 import com.example.top.data.entity.ItemWithRelations
 import com.example.top.data.entity.TagEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 
 class CollectionRepository @Inject constructor(
@@ -57,5 +62,18 @@ class CollectionRepository @Inject constructor(
                 tagDao.insertCrossRef(ItemTagCrossRef(id, tag.id))
             }
         return id
+    }
+
+    suspend fun savePhoto(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
+        try {
+            val dir = File(context.filesDir, "photos").apply { mkdirs() }
+            val target = File(dir, "img_${System.currentTimeMillis()}.jpg")
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+            target.absolutePath
+        } catch (e: Exception) {
+            null
+        }
     }
 }

@@ -4,13 +4,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 import com.example.top.data.entity.ItemWithRelations
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,12 +72,29 @@ private fun ItemCard(data: ItemWithRelations, onClick: () -> Unit) {
             .padding(8.dp)
             .clickable(onClick = onClick)
     ) {
-        Column(Modifier.padding(12.dp)) {
-            Text(data.item.name, style = MaterialTheme.typography.titleMedium)
-            Text(data.category?.name ?: "Без категории", style = MaterialTheme.typography.bodySmall)
-            Text("Цена: ${data.item.price ?: "—"} ${data.item.currency}")
-            Text("Год: ${data.item.year ?: "—"}")
-            Text("Теги: ${data.tags.joinToString(", ") { it.name }}")
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val photo = data.item.photoUri
+            if (photo != null && File(photo).exists()) {
+                AsyncImage(
+                    model = File(photo),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+                Spacer(Modifier.width(12.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(data.item.name, style = MaterialTheme.typography.titleMedium)
+                Text(data.category?.name ?: "Без категории", style = MaterialTheme.typography.bodySmall)
+                Text("Цена: ${data.item.price ?: "—"} ${data.item.currency}")
+                Text("Год: ${data.item.year ?: "—"}")
+                Text("Теги: ${data.tags.joinToString(", ") { it.name }}")
+            }
         }
     }
 }
